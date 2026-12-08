@@ -19,9 +19,20 @@ python -m src.db_stats [file.md]      # chunk counts per source / preview one so
 python main.py                        # plain RAG chain, terminal
 python -m src.agent [--confirm]       # agent in terminal; --confirm = y/N before write tools
 python -m src.web                     # web chat at http://127.0.0.1:8000
+python src/mcp_server.py              # our doc-search MCP server (stdio)
+
+pytest                                # all tests (pip install -r requirements-dev.txt)
+pytest tests/test_retrieval.py::test_bm25_finds_exact_code   # single test
+python -m eval.retrieval_eval [--show-misses]   # retrieval eval, free
+python -m eval.answer_eval --n 3 --budget 0.3   # answer eval, COSTS MONEY
+python -m eval.injection_test                   # prompt-injection test, COSTS MONEY
 ```
 
-There are no tests, linter, or build step. To check code without calling Claude, construct objects with a dummy key, e.g. `ANTHROPIC_API_KEY=dummy .venv/bin/python -c "from src.rag import build_chain; build_chain()"`. Use `ChatAnthropic._get_request_payload(...)` to inspect the exact API request. Real Jira/Slack credentials are in `.env`. Read-only checks are fine. Ask before doing anything that creates Jira issues or posts Slack messages, because creating an issue also posts to Slack automatically.
+Tests need no API key, model download, or MCP server. They use `DeterministicFakeEmbedding`, a `GenericFakeChatModel` subclass, fake tools, and a fake `runtime` monkeypatched into `src.web`. CI (`.github/workflows/ci.yml`) runs `pytest` only. There is no linter.
+
+`eval/answer_eval.py` and `eval/injection_test.py` call the real Claude API, which is billed to the user's API credits. That account is separate from their Claude subscription and has a small balance. Get the user's approval before running them, and always pass `--budget`. Costs are computed from real token usage by `src/usage.py:cost_of`. Update its `PRICES` table if you add a model. The answer eval judges with `claude-haiku-5-5` by default to save money.
+
+To check code without calling Claude, construct objects with a dummy key, e.g. `ANTHROPIC_API_KEY=dummy .venv/bin/python -c "from src.rag import build_chain; build_chain()"`. Use `ChatAnthropic._get_request_payload(...)` to inspect the exact API request. Real Jira/Slack credentials are in `.env`. Read-only checks are fine. Ask before doing anything that creates Jira issues or posts Slack messages, because creating an issue also posts to Slack automatically.
 
 Slack needs Node (`npx`). Jira's MCP server runs through `uvx`, which comes from the `uv` pip package installed in `.venv`. `mcp_servers.py` locates it next to `sys.executable`.
 
@@ -30,7 +41,9 @@ Slack needs Node (`npx`). Jira's MCP server runs through `uvx`, which comes from
 **Shared LLM config.** `src/rag.py:get_llm()` is the single place where `ChatAnthropic` is configured. Both the RAG chain and the agent use it. It uses `claude-opus-5-5` with `effort="medium"` and server-side refusal fallback (`betas=["server-side-fallback-2026-07-01"]`, `model_kwargs={"fallbacks": "default"}`). This model rejects `temperature`/`top_p`/`top_k`, disabled thinking or `budget_tokens`, forced `tool_choice` (`any`/`tool`), and assistant prefill, all with 400 errors. Steer behavior with the prompt and `effort` instead.
 
 **RAG pipeline.**
-- `ingest.py` writes Documents with `metadata["source"]` set to the path relative to `DATA_DIR`, plus `page` for PDFs. It splits them into 800/100-character chunks and adds them to Chroma.
+- `ingest.py` writes Documents with `metadata["source"]` set to the path relative to `DATA_DIR`, plus `page` for PDFs. It splits them into `CHUNK_SIZE`/`CHUNK_OVERLAP` (default 300/40) chunks and adds them to Chroma.
+- `retrieval.py:HybridRetriever` offers `vector`, `bm25` (kiwipiepy morphemes plus whole error-code tokens), and `hybrid` (RRF) search. The app picks one with `RETRIEVAL_MODE` (default `vector`). The BM25 index is rebuilt at startup from the chunks stored in Chroma. Defaults come from `eval/retrieval_eval.py`: 300 + vector scored best, and hybrid scored *worse* at 300. Re-run the eval before changing them, and record the results in `eval/README.md`.
+- `format_docs` wraps each chunk in `<document source="...">` tags. Both the RAG prompt and the agent's `SECURITY_RULES` rely on that to mark document text as data, not instructions.
 - `vectorstore.py` defines both the embedding model and the store. Ingest and query must use the same embedding model, so changing `EMBEDDING_MODEL` requires re-running ingest.
 - The agent's `search_documents` tool filters by the `source` metadata. If you change how `source` is computed, that filter breaks.
 - `data/` holds a fictional company's docs ("예시랩", see `data/README.md`, which ingest skips). The agent can scope a search to one file with `list_documents` + the `source` filter. This was added because a single large document once crowded out small ones in top-k.
@@ -39,6 +52,8 @@ Slack needs Node (`npx`). Jira's MCP server runs through `uvx`, which comes from
 **Agent runtime (`src/agent.py:AgentRuntime`).** An async context manager shared by the CLI and the web server.
 - It opens one long-lived MCP session per server (`AsyncExitStack` + `client.session(name)`), so server processes are not respawned on every call. A server that fails to connect, for example from a bad token or missing scope, is skipped and the other servers still work.
 - It builds the agent with `langchain.agents.create_agent` + `InMemorySaver`. Conversation memory is keyed by `thread_id` and is lost on restart.
+- `build_middleware()` adds `ToolCallLimitMiddleware` per run: `jira_create_issue` ≤5, `conversations_add_message` ≤3, all tools ≤30. This is the code-level backstop against prompt injection. Do not remove it in favor of prompt rules. `eval/injection_test.py` reuses the same system prompt and middleware with fake tools.
+- `get_llm(model, effort)` takes its settings as arguments because `ChatAnthropic.effort` is read-only after construction. Haiku models skip the server-side fallback beta.
 - The system prompt is generated from the servers that actually connected.
 
 **MCP wiring (`src/mcp_servers.py`).**
@@ -54,10 +69,12 @@ Slack needs Node (`npx`). Jira's MCP server runs through `uvx`, which comes from
 
 **Web (`src/web.py` + `src/static/index.html`).**
 - The FastAPI lifespan holds one `AgentRuntime`.
-- `POST /api/chat {message, thread_id}` streams NDJSON events: `token`, `tool`, `error`, `done`. They come from `agent.astream(stream_mode=["messages", "updates"])`. Tokens come only from the `model` node, and tool calls from `updates`. The browser-side parser in `index.html` depends on this event format.
+- `POST /api/chat {message, thread_id}` streams NDJSON events: `token`, `tool`, `usage`, `error`, `done`. Usage is captured with `get_usage_metadata_callback()` around the stream and appended to `logs/usage.jsonl` through `src/usage.py`. The CLI does the same. They come from `agent.astream(stream_mode=["messages", "updates"])`. Tokens come only from the `model` node, and tool calls from `updates`. The browser-side parser in `index.html` depends on this event format.
 - The server binds to `127.0.0.1` on purpose: it has no auth and the agent has Jira/Slack write access.
 - `__main__` starts the server with `asyncio.run(uvicorn.Server(config).serve())`, not `uvicorn.run()`. PyCharm's debugger replaces `asyncio.run` with a version that has no `loop_factory` argument, and uvicorn ≥0.36 passes that argument, so `uvicorn.run()` crashes under the debugger. The file also adds the repo root to `sys.path` so it can be run directly as `python src/web.py`.
 
 ## Config
 
-All settings come from `.env` through `src/config.py`. `.env.example` documents every key, including the Slack bot scopes the MCP server needs. Generated or local paths that are not committed: `.chroma/`, `.env`.
+All settings come from `.env` through `src/config.py`. `.env.example` documents every key, including the Slack bot scopes the MCP server needs. Generated or local paths that are not committed: `.chroma/`, `.env`, `logs/`.
+
+**Dependency pin:** `langchain-mcp-adapters` requires `mcp<2`. Do not `pip install fastmcp`, because current releases pull in `mcp` 2.x and break the adapters. `src/mcp_server.py` uses the FastMCP bundled in the official SDK (`mcp.server.fastmcp`).
