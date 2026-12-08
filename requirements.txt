@@ -10,3 +10,5 @@ langchain-mcp-adapters>=0.2
 uv>=0.13
 fastapi>=0.115
 uvicorn>=0.30
+kiwipiepy>=0.25
+rank_bm25>=0.2

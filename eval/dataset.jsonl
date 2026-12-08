@@ -1,0 +1,40 @@
+{"id": 1, "type": "paraphrase", "question": "아파서 쉬면 1년에 며칠까지 월급 받으면서 쉴 수 있어?", "source": "hr_leave_policy.md", "evidence": "병가는 연 10일까지 유급", "answer": "병가는 연 10일까지 유급으로 사용할 수 있다."}
+{"id": 2, "type": "paraphrase", "question": "이틀 연속으로 아파서 쉬었는데 진단서 내야 돼?", "source": "hr_leave_policy.md", "evidence": "연속 3일 이상 병가", "answer": "아니다. 진단서는 연속 3일 이상 병가를 쓸 때 제출한다."}
+{"id": 3, "type": "table", "question": "와이프가 출산하면 휴가 며칠 받아?", "source": "hr_leave_policy.md", "evidence": "배우자 출산 | 10일", "answer": "배우자 출산 경조휴가는 10일이며 출산일로부터 90일 이내에 쓰고 1회 분할할 수 있다."}
+{"id": 4, "type": "table", "question": "할머니가 돌아가시면 경조휴가 며칠이야?", "source": "hr_leave_policy.md", "evidence": "조부모·형제자매 사망 | 3일", "answer": "조부모 사망 시 3일이다."}
+{"id": 5, "type": "paraphrase", "question": "올해 다 못 쓴 연차는 어떻게 돼?", "source": "hr_leave_policy.md", "evidence": "최대 5일 이월", "answer": "다음 해 3월 31일까지 최대 5일 이월되고, 나머지는 연차수당으로 정산한다."}
+{"id": 6, "type": "confusable", "question": "입사 5년 되면 휴가비 얼마 나와?", "source": "hr_leave_policy.md", "evidence": "5년차 100만 원", "answer": "근속 5년차에는 리프레시 휴가 10일과 휴가비 100만 원이 나온다."}
+{"id": 7, "type": "paraphrase", "question": "딱 2시간만 쉬고 싶으면 어떻게 해?", "source": "hr_leave_policy.md", "evidence": "반반차는 2시간 단위", "answer": "반반차(2시간, 0.25일 차감)를 쓰면 되고, 출근 직후나 퇴근 직전에만 붙여 쓸 수 있다."}
+{"id": 8, "type": "paraphrase", "question": "출근은 늦어도 몇 시까지 해야 돼?", "source": "hr_work_policy.md", "evidence": "코어타임인 11:00~16:00", "answer": "07:00~11:00 사이에 출근하면 되고, 코어타임 11:00~16:00에는 반드시 근무해야 한다."}
+{"id": 9, "type": "paraphrase", "question": "일주일에 집에서 일할 수 있는 날이 며칠이야?", "source": "hr_work_policy.md", "evidence": "주 2회까지 재택근무", "answer": "주 2회까지 재택근무를 할 수 있다."}
+{"id": 10, "type": "paraphrase", "question": "신입인데 첫 달부터 재택해도 돼?", "source": "hr_work_policy.md", "evidence": "수습기간) 동안은 재택근무를 할 수 없다", "answer": "안 된다. 입사 후 3개월 수습기간에는 재택근무를 할 수 없다."}
+{"id": 11, "type": "paraphrase", "question": "밤 9시 넘어서까지 일하면 밥값 지원돼?", "source": "hr_work_policy.md", "evidence": "저녁 식대 1만 2천 원", "answer": "21시 이후까지 근무하면 저녁 식대 1만 2천 원을 법인카드로 쓸 수 있다."}
+{"id": 12, "type": "paraphrase", "question": "집에서 쓸 의자 사면 회사가 돈 줘?", "source": "hr_work_policy.md", "evidence": "연 30만 원", "answer": "재택근무용 장비 구입비로 연 30만 원을 지원한다."}
+{"id": 13, "type": "paraphrase", "question": "법인카드 긁고 나서 영수증은 언제까지 올려야 해?", "source": "expense_policy.md", "evidence": "사용일로부터 7일 이내", "answer": "사용일로부터 7일 이내에 경비 시스템에 등록해야 한다."}
+{"id": 14, "type": "confusable", "question": "부산 출장 가면 하루 일비 얼마야?", "source": "expense_policy.md", "evidence": "일비는 1일 3만 원", "answer": "국내 출장 일비는 1일 3만 원이다."}
+{"id": 15, "type": "confusable", "question": "미국 출장 갈 때 호텔비는 얼마까지 돼?", "source": "expense_policy.md", "evidence": "1박 최대 미화 200달러", "answer": "해외 출장 숙박비는 1박 최대 미화 200달러까지 지원한다."}
+{"id": 16, "type": "paraphrase", "question": "개발 공부용 책 사는 것도 회사에서 내줘?", "source": "expense_policy.md", "evidence": "월 5만 원까지 구매", "answer": "직무 관련 도서는 월 5만 원까지 구매할 수 있고, 다 읽으면 사내 서재에 기증한다."}
+{"id": 17, "type": "confusable", "question": "컨퍼런스 참가비도 교육비 한도에서 빠져?", "source": "expense_policy.md", "evidence": "교육비 한도와 별도로 연 1회, 최대 50만 원", "answer": "아니다. 컨퍼런스 참가비는 교육비 한도와 별도로 연 1회, 최대 50만 원까지 지원한다."}
+{"id": 18, "type": "paraphrase", "question": "비밀번호 몇 달마다 바꿔야 해?", "source": "security_policy.md", "evidence": "90일마다 변경", "answer": "90일마다 변경해야 하며 최근 5개 비밀번호는 재사용할 수 없다."}
+{"id": 19, "type": "paraphrase", "question": "회사 노트북을 잃어버렸어. 어떻게 해야 해?", "source": "security_policy.md", "evidence": "1시간 이내에 보안팀", "answer": "1시간 이내에 보안팀(security@examplelab.test, 내선 7700)에 신고해야 한다."}
+{"id": 20, "type": "table", "question": "회의록을 외부 협력사에 보내도 돼?", "source": "security_policy.md", "evidence": "리더 승인 후 가능", "answer": "회의록은 내부 등급이라 리더 승인 후 외부 반출이 가능하다."}
+{"id": 21, "type": "paraphrase", "question": "ChatGPT 같은 데에 고객 정보 넣고 물어봐도 돼?", "source": "security_policy.md", "evidence": "외부 AI 서비스(챗봇 등)에 기밀 등급 데이터를 입력하는 것은 금지", "answer": "안 된다. 외부 AI 서비스에 기밀 등급 데이터(고객 개인정보 등)를 입력하는 것은 금지된다."}
+{"id": 22, "type": "confusable", "question": "금요일 오후에 배포해도 돼?", "source": "dev_deploy_guide.md", "evidence": "금요일, 공휴일 전날", "answer": "정기 배포는 안 된다. 금요일은 배포하지 않으며 정기 배포는 화~목 10:00~16:00이다. 단 SEV1/SEV2 핫픽스는 예외."}
+{"id": 23, "type": "confusable", "question": "장애 고치는 급한 수정은 아무 때나 배포할 수 있어?", "source": "dev_deploy_guide.md", "evidence": "요일과 시간에 관계없이 배포", "answer": "SEV1·SEV2 해결용 핫픽스는 요일과 시간에 관계없이 배포할 수 있고 리뷰어 1명 승인만 있으면 된다."}
+{"id": 24, "type": "paraphrase", "question": "카나리 배포 중에 어떤 상황이면 바로 되돌려야 해?", "source": "dev_deploy_guide.md", "evidence": "5xx 에러율이 0.5%를 넘는 경우", "answer": "5xx 에러율 0.5% 초과, 결제 API p95 800ms 초과, 결제 성공률 1%p 이상 하락 중 하나라도 해당하면 즉시 롤백한다."}
+{"id": 25, "type": "paraphrase", "question": "DB에서 안 쓰는 컬럼 지울 때 주의할 점이 뭐야?", "source": "dev_deploy_guide.md", "evidence": "컬럼 삭제는 2단계로 진행", "answer": "2단계로 진행한다. 먼저 코드에서 사용을 제거해 배포하고 최소 1주 뒤에 컬럼을 삭제한다."}
+{"id": 26, "type": "paraphrase", "question": "PR 머지하려면 몇 명한테 승인받아야 해?", "source": "dev_code_review.md", "evidence": "리뷰어 2명 이상의 승인", "answer": "리뷰어 2명 이상의 승인, CI 통과, 커버리지 80% 이상 유지가 필요하다."}
+{"id": 27, "type": "keyword", "question": "리뷰 코멘트에 [제안]이라고 붙어 있으면 무슨 뜻이야?", "source": "dev_code_review.md", "evidence": "[제안]: 수정하면 좋지만 작성자가 판단할 사항", "answer": "수정하면 좋지만 반영 여부는 작성자가 판단하는 사항이다."}
+{"id": 28, "type": "table", "question": "결제가 아예 안 되는 장애면 몇 분 안에 대응해야 해?", "source": "incident_runbook.md", "evidence": "SEV1 | 결제 전체 불가", "answer": "SEV1이며 15분 이내에 최초 대응하고 CTO와 대표에게 보고한다."}
+{"id": 29, "type": "keyword", "question": "PAY-E2107 에러가 뭐야?", "source": "incident_runbook.md", "evidence": "PAY-E2107 | 카드사 승인 거절 급증", "answer": "카드사 승인 거절 급증이다. 특정 카드사 집중 여부를 확인하고 카드사 담당자에게 연락한다."}
+{"id": 30, "type": "keyword", "question": "AUTH-E0502 뜨면 뭐부터 확인해?", "source": "incident_runbook.md", "evidence": "AUTH-E0502 | 인증 서버 응답 지연", "answer": "인증 서버 응답 지연이다. 오토스케일링 상태와 캐시 적중률을 확인한다."}
+{"id": 31, "type": "paraphrase", "question": "당직 서면 돈 얼마 더 받아?", "source": "incident_runbook.md", "evidence": "주당 20만 원", "answer": "온콜 수당은 주당 20만 원이고, 야간(22~07시) 실제 출동 시 시간당 3만 원이 추가된다."}
+{"id": 32, "type": "confusable", "question": "스타터 요금제 결제 수수료가 몇 퍼센트야?", "source": "product_faq.md", "evidence": "결제 수수료 3.3%", "answer": "스타터 요금제는 월 고정비 없이 결제 수수료 3.3%이다."}
+{"id": 33, "type": "paraphrase", "question": "계좌이체로 결제한 건도 일부만 취소할 수 있어?", "source": "product_faq.md", "evidence": "계좌이체는 전액 취소만 가능", "answer": "안 된다. 부분 취소는 카드 결제만 되고 계좌이체는 전액 취소만 가능하다."}
+{"id": 34, "type": "confusable", "question": "비즈니스 요금제는 정산금이 며칠 뒤에 들어와?", "source": "product_faq.md", "evidence": "정산 주기 D+2", "answer": "비즈니스 요금제의 정산 주기는 D+2이다."}
+{"id": 35, "type": "paraphrase", "question": "입사 첫날 몇 시까지 어디로 가면 돼?", "source": "onboarding.md", "evidence": "09:30까지 3층 피플팀", "answer": "09:30까지 3층 피플팀으로 가서 출입카드와 노트북을 받는다."}
+{"id": 36, "type": "confusable", "question": "신입도 들어오자마자 온콜 돌아?", "source": "onboarding.md", "evidence": "입사 3개월 후부터 참여", "answer": "아니다. 온보딩 기간에는 온콜에 들어가지 않고 입사 3개월 후부터 참여한다."}
+{"id": 37, "type": "confusable", "question": "세션 만료돼서 결제 실패하는 문제는 언제까지 고치기로 했어?", "source": "meeting_notes.md", "evidence": "12월 12일(금)까지", "answer": "백엔드팀이 12월 12일(금)까지 원인 분석과 수정을 하기로 했다."}
+{"id": 38, "type": "paraphrase", "question": "환불 API 개선은 언제 나가기로 했어?", "source": "meeting_notes.md", "evidence": "12월 18일(목) 정기 배포", "answer": "12월 18일(목) 정기 배포에 포함하기로 했다."}
+{"id": 39, "type": "paraphrase", "question": "11월 27일에 결제 장애 왜 났었어?", "source": "meeting_notes_2026-11-30.md", "evidence": "PG사 연결 타임아웃(PAY-E1001)으로 결제 실패가 40분간", "answer": "PG사 연결 타임아웃(PAY-E1001)으로 40분간 결제 실패가 발생했고 보조 PG로 전환해 복구했다(SEV2)."}
+{"id": 40, "type": "paraphrase", "question": "PG 자동 전환은 어떤 조건에서 일어나게 하기로 했어?", "source": "meeting_notes_2026-11-30.md", "evidence": "1분간 10% 이상", "answer": "PG 연결 타임아웃이 1분간 10% 이상 발생하면 보조 PG로 자동 전환한다."}

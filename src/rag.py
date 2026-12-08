@@ -2,10 +2,10 @@
 from langchain_anthropic import ChatAnthropic
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnablePassthrough
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 
 from src import config
-from src.vectorstore import get_vectorstore
+from src.retrieval import get_retriever
 
 PROMPT = ChatPromptTemplate.from_messages([
     ("system",
@@ -16,14 +16,18 @@ PROMPT = ChatPromptTemplate.from_messages([
 ])
 
 
-def get_llm() -> ChatAnthropic:
-    return ChatAnthropic(
-        model=config.CLAUDE_MODEL,
-        max_tokens=16000,
-        effort="medium",  # low / medium / high / xhigh / max
+def get_llm(model: str | None = None, effort: str = "medium") -> ChatAnthropic:
+    model = model or config.CLAUDE_MODEL
+    kwargs = {}
+    if not model.startswith("claude-haiku"):  # Haiku 는 서버 측 fallback 미지원
         # 안전 분류기가 요청을 거절(refusal)하면 서버가 다른 모델로 자동 재시도
-        betas=["server-side-fallback-2026-07-01"],
-        model_kwargs={"fallbacks": "default"},
+        kwargs = {"betas": ["server-side-fallback-2026-07-01"],
+                  "model_kwargs": {"fallbacks": "default"}}
+    return ChatAnthropic(
+        model=model,
+        max_tokens=16000,
+        effort=effort,  # low / medium / high / xhigh / max
+        **kwargs,
     )
 
 
@@ -34,7 +38,8 @@ def format_docs(docs) -> str:
 
 
 def build_chain(k: int = 4):
-    retriever = get_vectorstore().as_retriever(search_kwargs={"k": k})
+    # 검색 방식은 config.RETRIEVAL_MODE (vector | bm25 | hybrid)
+    retriever = RunnableLambda(lambda q: get_retriever().search(q, k=k, mode=config.RETRIEVAL_MODE))
     return (
         {"context": retriever | format_docs, "question": RunnablePassthrough()}
         | PROMPT

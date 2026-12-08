@@ -26,7 +26,7 @@ from mcp.types import CallToolResult, TextContent
 from src import config
 from src.mcp_servers import ALLOWED_TOOLS, WRITE_TOOLS, get_connections
 from src.rag import format_docs, get_llm
-from src.vectorstore import get_vectorstore
+from src.retrieval import get_retriever
 
 
 # ── 로컬 도구 (RAG) ─────────────────────────────────────────────
@@ -41,10 +41,7 @@ def list_documents() -> str:
 def search_documents(query: str, source: str | None = None) -> str:
     """사내 문서(회의록, 규정 등)에서 query와 관련된 내용을 의미 검색한다.
     source에 파일명(list_documents 결과)을 주면 그 문서 안에서만 찾는다."""
-    kwargs = {"k": 4}
-    if source:
-        kwargs["filter"] = {"source": source}  # 메타데이터 필터
-    docs = get_vectorstore().similarity_search(query, **kwargs)
+    docs = get_retriever().search(query, k=4, source=source, mode=config.RETRIEVAL_MODE)
     return format_docs(docs) or "관련 문서 없음"
 
 

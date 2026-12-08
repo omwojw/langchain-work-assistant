@@ -25,14 +25,19 @@ def load_documents():
     return docs
 
 
+def split_documents(docs, chunk_size: int = config.CHUNK_SIZE,
+                    chunk_overlap: int = config.CHUNK_OVERLAP):
+    splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    return splitter.split_documents(docs)
+
+
 def main():
     docs = load_documents()
     if not docs:
         print(f"{config.DATA_DIR} 에 문서가 없습니다.")
         return
 
-    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)
-    chunks = splitter.split_documents(docs)
+    chunks = split_documents(docs)
 
     # 매번 새로 인덱싱 (토이 프로젝트용 단순화)
     shutil.rmtree(config.CHROMA_DIR, ignore_errors=True)

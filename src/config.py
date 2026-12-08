@@ -12,6 +12,11 @@ CHROMA_DIR = ROOT / os.getenv("CHROMA_DIR", ".chroma")
 DATA_DIR = ROOT / os.getenv("DATA_DIR", "data")
 COLLECTION = "docs"
 
+# 청크 크기와 검색 방식 (eval/retrieval_eval.py 실험 결과로 정함)
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "300"))
+CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "40"))
+RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")  # vector | bm25 | hybrid
+
 JIRA_URL = os.getenv("JIRA_URL", "").rstrip("/")
 JIRA_EMAIL = os.getenv("JIRA_EMAIL", "")
 JIRA_API_TOKEN = os.getenv("JIRA_API_TOKEN", "")
