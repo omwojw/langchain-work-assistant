@@ -24,3 +24,11 @@ JIRA_PROJECT_KEY = os.getenv("JIRA_PROJECT_KEY", "")
 
 SLACK_BOT_TOKEN = os.getenv("SLACK_BOT_TOKEN", "")
 SLACK_CHANNEL_ID = os.getenv("SLACK_CHANNEL_ID", "")
+
+# 데모 모드: Jira/Slack MCP 서버 대신 메모리 속 가짜 Jira/Slack 을 쓴다 (src/demo.py).
+# Claude API 키만 있으면 일감 생성 → 슬랙 알림 흐름을 볼 수 있다.
+DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in ("1", "true", "yes")
+if DEMO_MODE:
+    JIRA_URL = "/demo"          # 웹 화면에서 /demo/browse/<키> 로 열림
+    JIRA_PROJECT_KEY = "DEMO"
+    SLACK_CHANNEL_ID = "C0DEMO"

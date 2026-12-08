@@ -29,6 +29,8 @@ from mcp.types import CallToolResult, TextContent
 from src import config
 from src.mcp_servers import ALLOWED_TOOLS, WRITE_TOOLS, get_connections
 from src.rag import format_docs, get_llm
+from src import demo
+from src.notifications import issue_notification
 from src.retrieval import get_retriever
 from src.usage import log_request, summarize
 
@@ -111,16 +113,10 @@ class AgentRuntime:
 
         m = re.search(r"\b[A-Z][A-Z0-9_]+-\d+\b", text)
         key = m.group(0) if m else "(키 확인 불가)"
-        args = request.args
-        # content_type=text/markdown → 서버가 슬랙 형식으로 변환
-        lines = [f"🎫 **Jira 일감 생성** [{key}]({config.JIRA_URL}/browse/{key})",
-                 f"**{args.get('summary', '')}**  ·  {args.get('issue_type', '')}"]
-        if args.get("description"):
-            lines.append(args["description"][:500])
         try:
             await self._slack_post.ainvoke({
                 "channel_id": config.SLACK_CHANNEL_ID,
-                "payload": "\n".join(lines),
+                "payload": issue_notification(key, request.args),
                 "content_type": "text/markdown",
             })
             note = "슬랙 채널에 알림을 보냈음"
@@ -131,6 +127,14 @@ class AgentRuntime:
         return result
 
     async def __aenter__(self):
+        if config.DEMO_MODE:
+            # 실제 MCP 서버 대신 이름/인자가 같은 가짜 도구 (보안 규칙, 호출 횟수 제한은 그대로 적용)
+            print("🧪 데모 모드: 가짜 Jira/Slack 사용 (실제 서비스에는 아무것도 생성되지 않음)")
+            self.connected = ["jira", "slack"]
+            self.tools += demo.build_tools()
+            self._build_agent()
+            return self
+
         connections = get_connections()
         client = MultiServerMCPClient(connections)
         interceptors = [self.notify_slack_on_issue]
@@ -153,6 +157,10 @@ class AgentRuntime:
                 self._slack_post = next(
                     (t for t in mcp_tools if t.name == "conversations_add_message"), None)
 
+        self._build_agent()
+        return self
+
+    def _build_agent(self):
         print("사용 가능한 도구:", ", ".join(t.name for t in self.tools))
         self.agent = create_agent(
             model=get_llm(),
@@ -161,7 +169,6 @@ class AgentRuntime:
             middleware=build_middleware(),
             checkpointer=InMemorySaver(),  # thread_id 별 대화 기억 (서버 종료 시 사라짐)
         )
-        return self
 
     async def __aexit__(self, *exc):
         await self._stack.aclose()
@@ -178,8 +185,8 @@ class AgentRuntime:
                 f"- Jira 프로젝트 키는 {config.JIRA_PROJECT_KEY} 이다. 일감을 만들기 전에 jira_search 로 "
                 "비슷한 일감이 있는지 확인하고, 이슈 유형 이름을 모르면 jira_get_project_issue_types 로 확인한다.",
                 "- 일감 제목은 짧게, 설명에는 배경/할 일/완료 조건과 근거 문서명을 적는다.",
-                "- 생성한 일감은 키와 링크"
-                f"({config.JIRA_URL}/browse/<키>)를 답변에 적는다.",
+                "- 생성하거나 찾은 일감은 마크다운 링크로 적는다: "
+                f"[<키>]({config.JIRA_URL}/browse/<키>)",
             ]
         if "slack" in self.connected:
             lines += [

@@ -67,10 +67,13 @@ Slack needs Node (`npx`). Jira's MCP server runs through `uvx`, which comes from
 - `notify_slack_on_issue`: after a successful `jira_create_issue`, the code posts to Slack itself. It pulls the issue key out of the result with a regex and appends a note to the tool result so the model knows the notification was sent. The system prompt tells the model not to post that notification again. Keep the two in sync.
 - `confirm_writes`: used only with `--confirm`.
 
+**Demo mode (`DEMO_MODE=true`, `src/demo.py`).** No MCP servers are started. `AgentRuntime` adds in-memory fake Jira/Slack tools whose names and arguments match the real MCP tools. A test enforces that they match `ALLOWED_TOOLS`, so the prompt, `SECURITY_RULES`, and `ToolCallLimitMiddleware` behave the same as in real mode. The fake `jira_create_issue` posts the Slack notification itself, because MCP interceptors only wrap MCP tools. Both modes build the message with `src/notifications.py:issue_notification`. `config.py` overrides `JIRA_URL=/demo`, `JIRA_PROJECT_KEY=DEMO`, and `SLACK_CHANNEL_ID=C0DEMO`. The web app exposes `/api/demo/state`, `/api/demo/reset`, and `/demo/browse/{key}`, all 404 outside demo mode. The chat page shows a side panel when `/api/info` reports `demo: true`.
+
 **Web (`src/web.py` + `src/static/index.html`).**
 - The FastAPI lifespan holds one `AgentRuntime`.
 - `POST /api/chat {message, thread_id}` streams NDJSON events: `token`, `tool`, `usage`, `error`, `done`. Usage is captured with `get_usage_metadata_callback()` around the stream and appended to `logs/usage.jsonl` through `src/usage.py`. The CLI does the same. They come from `agent.astream(stream_mode=["messages", "updates"])`. Tokens come only from the `model` node, and tool calls from `updates`. The browser-side parser in `index.html` depends on this event format.
 - The server binds to `127.0.0.1` on purpose: it has no auth and the agent has Jira/Slack write access.
+- In `__main__`, never name a variable `config`. It would shadow the imported `src.config` module, and the request handlers read `config.DEMO_MODE`. Tests import the module, so they don't exercise `__main__` and won't catch it.
 - `__main__` starts the server with `asyncio.run(uvicorn.Server(config).serve())`, not `uvicorn.run()`. PyCharm's debugger replaces `asyncio.run` with a version that has no `loop_factory` argument, and uvicorn ≥0.36 passes that argument, so `uvicorn.run()` crashes under the debugger. The file also adds the repo root to `sys.path` so it can be run directly as `python src/web.py`.
 
 ## Config

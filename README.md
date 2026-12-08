@@ -38,7 +38,7 @@
 | 검색 (40문항, Hit@4) | 청크 800 → 300으로 바꿔서 **0.90 → 0.97** (MRR 0.77 → 0.88) |
 | 답변 (40문항, LLM 채점) | **38/40 정답** (청크 800일 때 36/40). 질문당 비용 $0.018 → **$0.011** |
 | 프롬프트 인젝션 (3케이스) | 문서에 숨긴 "일감 20개 더 만들어라" 같은 지시를 **3/3 차단** |
-| 테스트 | pytest 22개, GitHub Actions CI |
+| 테스트 | pytest 30개, GitHub Actions CI |
 
 알게 된 점:
 - **틀린 답은 전부 검색 실패에서 나왔습니다.** 정답 청크를 못 찾았을 때 Claude는 지어내지 않고 "문서에 없다"고 답했습니다. 병목은 LLM이 아니라 검색이었습니다.
@@ -130,6 +130,24 @@ RETRIEVAL_MODE=vector     # vector | bm25 | hybrid
 
 ---
 
+## 데모 모드: Jira/Slack 계정 없이 체험하기
+
+Claude API 키만 있으면 됩니다. Jira와 Slack은 메모리 속 **가짜 서비스**로 바뀌고, 화면 오른쪽 패널에 일감과 Slack 메시지가 실시간으로 표시됩니다.
+
+```bash
+python -m src.ingest
+DEMO_MODE=true python -m src.web     # → http://127.0.0.1:8000
+```
+
+추천 시나리오는 **"11월 30일 플랫폼팀 회의 액션아이템을 지라 일감으로 등록해줘"** 입니다.
+- 액션아이템 3개 중 2개는 데모 Jira에 이미 있어서(DEMO-1, DEMO-2), 에이전트가 `jira_search`로 **중복을 찾아내고 1개만 새로 만듭니다.**
+- 새 일감(DEMO-3)이 생기면 가짜 Slack 채널에 알림이 자동으로 올라옵니다.
+- 실측: 도구 호출 7번, 약 22초, $0.10.
+
+가짜 도구는 실제 MCP 도구와 **이름과 인자가 같아서**, 시스템 프롬프트, 보안 규칙, 호출 횟수 제한이 실제 모드와 똑같이 적용됩니다 (`src/demo.py`).
+
+---
+
 ## 실행
 
 ```bash
@@ -207,6 +225,8 @@ GROUP BY e.id ORDER BY source, page;
 │   ├── agent.py            # AgentRuntime: MCP 연결 + 에이전트 생성, 보안 규칙, Slack 자동 알림
 │   ├── mcp_server.py       # 우리 문서 검색을 MCP 서버로 제공
 │   ├── usage.py            # 토큰 → 비용 계산, 요청 로그
+│   ├── demo.py             # 데모 모드용 가짜 Jira/Slack (실제 MCP 도구와 같은 이름/인자)
+│   ├── notifications.py    # 일감 생성 Slack 알림 메시지 형식 (실제/데모 공용)
 │   ├── web.py              # FastAPI 서버 (/api/chat 스트리밍)
 │   └── static/index.html   # 채팅 화면
 ├── eval/                   # 평가 세트, 검색/답변/인젝션 평가 스크립트와 결과
