@@ -7,3 +7,6 @@ __pycache__/
 .DS_Store
 .idea/
 logs/
+
+# 화면 녹화 원본 (GIF 만 커밋)
+*.mov
